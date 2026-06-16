@@ -1,1506 +1,230 @@
-<!DOCTYPE html>
-<html lang="en">
-<head>
-<meta charset="UTF-8">
-<meta name="viewport" content="width=device-width, initial-scale=1.0">
-<title>The Virginia Strings Project</title>
-<link rel="preconnect" href="https://fonts.googleapis.com">
-<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
-<link href="https://fonts.googleapis.com/css2?family=Fraunces:ital,opsz,wght@0,9..144,300..900;1,9..144,300..900&family=Space+Grotesk:wght@400;500;600;700&display=swap" rel="stylesheet">
-<style>
-  :root {
-    --navy: #14171F;
-    --navy-deep: #0B0D12;
-    --parchment: #F2E9DC;
-    --off-white: #FAF6EF;
-    --brass: #C9A464;
-    --coral: #E8453C;
-    --line: rgba(250, 246, 239, 0.12);
-  }
-
-  * { margin: 0; padding: 0; box-sizing: border-box; }
-
-  html { scroll-behavior: smooth; }
-
-  body {
-    background: var(--navy);
-    color: var(--off-white);
-    font-family: 'Space Grotesk', sans-serif;
-    line-height: 1.6;
-    overflow-x: hidden;
-  }
-
-  h1, h2, h3 {
-    font-family: 'Fraunces', serif;
-    font-weight: 600;
-    letter-spacing: -0.01em;
-  }
-
-  a { color: inherit; text-decoration: none; }
-
-  .wrap {
-    max-width: 1200px;
-    margin: 0 auto;
-    padding: 0 32px;
-  }
-
-  /* ---------- WAVEFORM SIGNATURE ---------- */
-  .waveform {
-    display: flex;
-    align-items: center;
-    gap: 4px;
-    height: 40px;
-  }
-  .waveform span {
-    display: block;
-    width: 3px;
-    background: var(--brass);
-    border-radius: 2px;
-    flex-shrink: 0;
-  }
-  .waveform.coral span { background: var(--coral); }
-
-  /* ---------- NAV ---------- */
-  nav {
-    position: fixed;
-    top: 0; left: 0; right: 0;
-    z-index: 100;
-    background: rgba(20, 23, 31, 0.85);
-    backdrop-filter: blur(12px);
-    border-bottom: 1px solid var(--line);
-  }
-  nav .wrap {
-    display: flex;
-    align-items: center;
-    justify-content: space-between;
-    height: 76px;
-  }
-  .logo {
-    font-family: 'Fraunces', serif;
-    font-size: 1.3rem;
-    font-weight: 700;
-    letter-spacing: 0.01em;
-  }
-  .logo span { color: var(--brass); }
-  .nav-links {
-    display: flex;
-    gap: 36px;
-    font-size: 0.92rem;
-    font-weight: 500;
-  }
-  .nav-links a {
-    opacity: 0.75;
-    transition: opacity 0.2s, color 0.2s;
-    position: relative;
-  }
-  .nav-links a:hover { opacity: 1; color: var(--brass); }
-  .nav-cta {
-    background: var(--coral);
-    color: var(--off-white) !important;
-    padding: 11px 24px;
-    border-radius: 100px;
-    font-weight: 600;
-    font-size: 0.88rem;
-    transition: transform 0.2s, box-shadow 0.2s;
-    white-space: nowrap;
-  }
-  .nav-cta:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 8px 20px rgba(232, 69, 60, 0.35);
-    opacity: 1 !important;
-  }
-
-  /* ---------- MOBILE NAV ---------- */
-  .mobile-toggle {
-    display: none;
-    flex-direction: column;
-    gap: 5px;
-    background: none;
-    border: none;
-    cursor: pointer;
-    padding: 6px 4px;
-    z-index: 101;
-  }
-  .mobile-toggle span {
-    display: block;
-    width: 24px;
-    height: 2px;
-    background: var(--off-white);
-    border-radius: 2px;
-    transition: transform 0.3s, opacity 0.3s;
-  }
-  .mobile-toggle.open span:nth-child(1) { transform: translateY(7px) rotate(45deg); }
-  .mobile-toggle.open span:nth-child(2) { opacity: 0; }
-  .mobile-toggle.open span:nth-child(3) { transform: translateY(-7px) rotate(-45deg); }
-
-  .mobile-nav {
-    position: fixed;
-    inset: 76px 0 0 0;
-    background: rgba(11,13,18,0.97);
-    backdrop-filter: blur(16px);
-    z-index: 99;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 36px;
-    font-size: 1.6rem;
-    font-family: 'Fraunces', serif;
-    font-weight: 600;
-    opacity: 0;
-    pointer-events: none;
-    transition: opacity 0.3s;
-  }
-  .mobile-nav.open {
-    opacity: 1;
-    pointer-events: all;
-  }
-  .mobile-nav a { transition: color 0.2s; }
-  .mobile-nav a:hover { color: var(--brass); }
-  .mobile-nav .mobile-cta {
-    background: var(--coral);
-    color: var(--off-white);
-    padding: 16px 40px;
-    border-radius: 100px;
-    font-size: 1.1rem;
-    margin-top: 8px;
-  }
-
-  @media (max-width: 880px) {
-    .nav-links { display: none; }
-    .nav-cta { display: none; }
-    .mobile-toggle { display: flex; }
-  }
-
-  /* ---------- HERO ---------- */
-  .hero {
-    min-height: 100vh;
-    display: flex;
-    align-items: center;
-    position: relative;
-    padding-top: 76px;
-    background:
-      radial-gradient(ellipse 70% 50% at 80% 20%, rgba(201,164,100,0.13), transparent 60%),
-      radial-gradient(ellipse 60% 40% at 10% 90%, rgba(232,69,60,0.10), transparent 60%),
-      var(--navy);
-  }
-  .hero .wrap {
-    display: grid;
-    grid-template-columns: 1.3fr 0.9fr;
-    gap: 60px;
-    align-items: center;
-    padding-top: 60px;
-    padding-bottom: 60px;
-  }
-  .hero-eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 0.82rem;
-    letter-spacing: 0.12em;
-    text-transform: uppercase;
-    color: var(--brass);
-    font-weight: 600;
-    margin-bottom: 28px;
-  }
-  .hero-eyebrow::before {
-    content: '';
-    width: 28px;
-    height: 1px;
-    background: var(--brass);
-  }
-  .hero h1 {
-    font-size: clamp(3rem, 7vw, 5.6rem);
-    line-height: 1.02;
-    font-weight: 600;
-  }
-  .hero h1 em {
-    font-style: italic;
-    color: var(--brass);
-    font-weight: 400;
-  }
-  .hero p.lead {
-    margin-top: 28px;
-    font-size: 1.15rem;
-    max-width: 480px;
-    opacity: 0.78;
-  }
-  .hero-actions {
-    margin-top: 40px;
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .btn-primary {
-    background: var(--coral);
-    color: var(--off-white);
-    padding: 16px 32px;
-    border-radius: 100px;
-    font-weight: 600;
-    font-size: 0.98rem;
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    transition: transform 0.2s, box-shadow 0.2s;
-  }
-  .btn-primary:hover {
-    transform: translateY(-2px);
-    box-shadow: 0 10px 28px rgba(232, 69, 60, 0.35);
-  }
-  .btn-secondary {
-    border: 1px solid var(--line);
-    color: var(--off-white);
-    padding: 16px 32px;
-    border-radius: 100px;
-    font-weight: 600;
-    font-size: 0.98rem;
-    transition: border-color 0.2s, background 0.2s;
-  }
-  .btn-secondary:hover {
-    border-color: var(--brass);
-    background: rgba(201,164,100,0.08);
-  }
-
-  /* hero visual */
-  .hero-visual {
-    position: relative;
-    height: 460px;
-    border-radius: 24px;
-    border: 1px solid var(--line);
-    background: linear-gradient(160deg, rgba(201,164,100,0.06), rgba(232,69,60,0.04));
-    display: flex;
-    flex-direction: column;
-    justify-content: space-between;
-    padding: 32px;
-    overflow: hidden;
-  }
-  .hero-visual .stats {
-    display: grid;
-    gap: 18px;
-  }
-  .stat-row {
-    display: flex;
-    justify-content: space-between;
-    align-items: baseline;
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 14px;
-  }
-  .stat-row .num {
-    font-family: 'Fraunces', serif;
-    font-size: 2.1rem;
-    font-weight: 600;
-    color: var(--brass);
-  }
-  .stat-row .label {
-    font-size: 0.85rem;
-    opacity: 0.65;
-    text-align: right;
-  }
-  .hero-visual .big-wave {
-    align-self: center;
-    height: 140px;
-    width: 100%;
-    overflow: visible;
-  }
-
-  /* ---------- WAVEFORM ANIMATION ---------- */
-  @keyframes wavePulse {
-    0%, 100% { transform: scaleY(1); }
-    50% { transform: scaleY(0.3); }
-  }
-
-  /* ---------- SECTION HEADERS ---------- */
-  .section { padding: 120px 0; }
-  .section-light {
-    background: var(--parchment);
-    color: var(--navy);
-  }
-  .section-light .waveform span { background: var(--coral); }
-  .eyebrow {
-    display: inline-flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 0.8rem;
-    letter-spacing: 0.14em;
-    text-transform: uppercase;
-    font-weight: 600;
-    color: var(--brass);
-    margin-bottom: 18px;
-  }
-  .section-light .eyebrow { color: var(--coral); }
-  .eyebrow::before {
-    content: '';
-    width: 24px;
-    height: 1px;
-    background: currentColor;
-  }
-  .section h2 {
-    font-size: clamp(2.2rem, 4.5vw, 3.4rem);
-    max-width: 640px;
-    line-height: 1.1;
-  }
-  .section-head {
-    display: flex;
-    justify-content: space-between;
-    align-items: flex-end;
-    gap: 40px;
-    margin-bottom: 64px;
-    flex-wrap: wrap;
-  }
-  .section-head p {
-    max-width: 360px;
-    opacity: 0.7;
-    font-size: 1.02rem;
-  }
-  .section-light .section-head p { opacity: 0.65; }
-
-  /* ---------- ABOUT ---------- */
-  .about-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-  }
-  .about-card {
-    border: 1px solid var(--line);
-    border-radius: 16px;
-    padding: 32px;
-    transition: border-color 0.25s, transform 0.25s;
-  }
-  .about-card:hover {
-    border-color: var(--brass);
-    transform: translateY(-4px);
-  }
-  .about-card .num {
-    font-family: 'Fraunces', serif;
-    font-size: 1.1rem;
-    color: var(--brass);
-    margin-bottom: 16px;
-    display: block;
-  }
-  .about-card h3 {
-    font-size: 1.25rem;
-    margin-bottom: 10px;
-    font-weight: 600;
-  }
-  .about-card p {
-    font-size: 0.95rem;
-    opacity: 0.7;
-  }
-
-  /* ---------- MEDIA ---------- */
-  .media-grid {
-    display: grid;
-    grid-template-columns: 1.5fr 1fr;
-    gap: 24px;
-  }
-  .media-feature {
-    border-radius: 16px;
-    overflow: hidden;
-    aspect-ratio: 16/9;
-    background: var(--navy);
-    border: 1px solid var(--line);
-  }
-  .media-feature iframe { width: 100%; height: 100%; border: 0; display: block; }
-  .media-side {
-    display: grid;
-    grid-template-rows: 1fr 1fr;
-    gap: 24px;
-  }
-  .media-card {
-    border-radius: 16px;
-    overflow: hidden;
-    background: var(--navy);
-    border: 1px solid var(--line);
-  }
-  .media-card iframe { width: 100%; height: 100%; border: 0; display: block; }
-
-  .media-trio {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-  }
-  .media-trio .media-card {
-    aspect-ratio: 16/9;
-  }
-
-  @media (max-width: 880px) {
-    .media-trio { grid-template-columns: 1fr; }
-  }
-
-  .platform-row {
-    margin-top: 48px;
-    display: flex;
-    gap: 16px;
-    flex-wrap: wrap;
-  }
-  .platform-pill {
-    border: 1px solid var(--line);
-    border-radius: 100px;
-    padding: 12px 28px;
-    font-size: 0.92rem;
-    font-weight: 600;
-    transition: border-color 0.2s, background 0.2s;
-  }
-  .platform-pill:hover {
-    border-color: var(--brass);
-    background: rgba(201,164,100,0.08);
-  }
-
-  /* ---------- SERVICES ---------- */
-  .services-grid {
-    display: grid;
-    grid-template-columns: repeat(2, 1fr);
-    gap: 24px;
-  }
-  .service-card {
-    background: rgba(255,255,255,0.55);
-    border: 1px solid rgba(20,23,31,0.08);
-    border-radius: 18px;
-    padding: 40px;
-    transition: transform 0.25s, box-shadow 0.25s;
-  }
-  .service-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 16px 40px rgba(20,23,31,0.08);
-  }
-  .service-card .tag {
-    font-size: 0.78rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--coral);
-    font-weight: 700;
-    margin-bottom: 14px;
-    display: block;
-  }
-  .service-card h3 {
-    font-size: 1.5rem;
-    margin-bottom: 12px;
-  }
-  .service-card p {
-    opacity: 0.7;
-    font-size: 0.98rem;
-    margin-bottom: 20px;
-  }
-  .service-card .price {
-    font-family: 'Fraunces', serif;
-    font-size: 1.3rem;
-    font-weight: 600;
-  }
-  .service-card .price span {
-    font-size: 0.85rem;
-    font-weight: 400;
-    opacity: 0.6;
-    font-family: 'Space Grotesk', sans-serif;
-  }
-
-  /* ---------- GALLERY ---------- */
-  .gallery-grid {
-    columns: 3;
-    column-gap: 16px;
-  }
-  .gallery-item {
-    break-inside: avoid;
-    margin-bottom: 16px;
-    border-radius: 12px;
-    overflow: hidden;
-    cursor: pointer;
-    position: relative;
-    background: rgba(255,255,255,0.04);
-    border: 1px solid var(--line);
-    transition: transform 0.3s, box-shadow 0.3s;
-  }
-  .gallery-item:hover {
-    transform: translateY(-3px);
-    box-shadow: 0 12px 32px rgba(0,0,0,0.4);
-  }
-  .gallery-item img {
-    width: 100%;
-    display: block;
-    transition: transform 0.4s;
-  }
-  .gallery-item:hover img { transform: scale(1.04); }
-  .gallery-placeholder {
-    aspect-ratio: 4/3;
-    display: flex;
-    flex-direction: column;
-    align-items: center;
-    justify-content: center;
-    gap: 12px;
-    color: var(--off-white);
-    opacity: 0.25;
-    font-size: 0.82rem;
-    font-weight: 500;
-    letter-spacing: 0.08em;
-    text-transform: uppercase;
-    user-select: none;
-  }
-  .gallery-item:nth-child(3n+2) .gallery-placeholder { aspect-ratio: 3/4; }
-  .gallery-item:nth-child(3n) .gallery-placeholder { aspect-ratio: 1/1; }
-
-  /* Lightbox */
-  .lightbox {
-    display: none;
-    position: fixed;
-    inset: 0;
-    background: rgba(11,13,18,0.96);
-    z-index: 200;
-    align-items: center;
-    justify-content: center;
-    padding: 32px;
-    cursor: pointer;
-  }
-  .lightbox.open { display: flex; }
-  .lightbox img {
-    max-width: 90vw;
-    max-height: 85vh;
-    border-radius: 12px;
-    object-fit: contain;
-    cursor: default;
-    box-shadow: 0 32px 80px rgba(0,0,0,0.6);
-  }
-  .lightbox-close {
-    position: absolute;
-    top: 24px;
-    right: 28px;
-    background: rgba(255,255,255,0.1);
-    border: 1px solid var(--line);
-    color: var(--off-white);
-    width: 44px;
-    height: 44px;
-    border-radius: 50%;
-    font-size: 1.4rem;
-    cursor: pointer;
-    display: flex;
-    align-items: center;
-    justify-content: center;
-    transition: background 0.2s;
-    line-height: 1;
-  }
-  .lightbox-close:hover { background: rgba(255,255,255,0.2); }
-
-  @media (max-width: 880px) {
-    .gallery-grid { columns: 2; }
-  }
-  @media (max-width: 540px) {
-    .gallery-grid { columns: 1; }
-  }
-
-  /* ---------- TESTIMONIALS ---------- */
-  .testimonials-grid {
-    display: grid;
-    grid-template-columns: repeat(3, 1fr);
-    gap: 24px;
-  }
-  .testimonial-card {
-    background: rgba(255,255,255,0.6);
-    border: 1px solid rgba(20,23,31,0.08);
-    border-radius: 18px;
-    padding: 36px;
-    display: flex;
-    flex-direction: column;
-    gap: 20px;
-    transition: transform 0.25s, box-shadow 0.25s;
-  }
-  .testimonial-card:hover {
-    transform: translateY(-4px);
-    box-shadow: 0 16px 40px rgba(20,23,31,0.1);
-  }
-  .testimonial-stars {
-    color: var(--coral);
-    font-size: 0.95rem;
-    letter-spacing: 3px;
-  }
-  .testimonial-quote {
-    font-family: 'Fraunces', serif;
-    font-size: 1.05rem;
-    line-height: 1.6;
-    font-style: italic;
-    color: var(--navy);
-    flex: 1;
-  }
-  .testimonial-quote::before { content: '\201C'; }
-  .testimonial-quote::after { content: '\201D'; }
-  .testimonial-author {
-    border-top: 1px solid rgba(20,23,31,0.1);
-    padding-top: 16px;
-  }
-  .testimonial-author strong {
-    display: block;
-    font-size: 0.95rem;
-    font-weight: 700;
-    color: var(--navy);
-    margin-bottom: 2px;
-  }
-  .testimonial-author span {
-    font-size: 0.82rem;
-    opacity: 0.55;
-    color: var(--navy);
-  }
-
-  @media (max-width: 880px) {
-    .testimonials-grid { grid-template-columns: 1fr; }
-  }
-
-  /* ---------- US MAP ---------- */
-  .map-container {
-    width: 100%;
-    overflow-x: auto;
-    padding-bottom: 8px;
-    -webkit-overflow-scrolling: touch;
-  }
-  .map-svg {
-    display: block;
-    margin: 0 auto;
-  }
-  .map-tile {
-    rx: 4;
-    ry: 4;
-    transition: opacity 0.2s, filter 0.2s;
-    cursor: default;
-  }
-  .map-tile:hover { filter: brightness(1.2); }
-  .map-tile.played { fill: var(--brass); }
-  .map-tile.unplayed { fill: rgba(255,255,255,0.05); stroke: rgba(250,246,239,0.12); stroke-width: 1; }
-  .map-label {
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 9px;
-    font-weight: 700;
-    text-anchor: middle;
-    dominant-baseline: middle;
-    pointer-events: none;
-    letter-spacing: 0.02em;
-  }
-  .map-tooltip {
-    position: fixed;
-    background: var(--navy-deep);
-    border: 1px solid rgba(201,164,100,0.3);
-    color: var(--off-white);
-    padding: 8px 16px;
-    border-radius: 8px;
-    font-size: 0.82rem;
-    font-weight: 600;
-    pointer-events: none;
-    opacity: 0;
-    transition: opacity 0.15s;
-    z-index: 50;
-    white-space: nowrap;
-    box-shadow: 0 8px 24px rgba(0,0,0,0.4);
-  }
-  .map-tooltip.show { opacity: 1; }
-  .map-legend {
-    display: flex;
-    gap: 32px;
-    justify-content: center;
-    margin-top: 32px;
-    flex-wrap: wrap;
-  }
-  .legend-item {
-    display: flex;
-    align-items: center;
-    gap: 10px;
-    font-size: 0.88rem;
-    opacity: 0.8;
-  }
-  .legend-dot {
-    width: 16px;
-    height: 16px;
-    border-radius: 4px;
-    flex-shrink: 0;
-  }
-  .legend-dot.played { background: var(--brass); }
-  .legend-dot.unplayed { background: rgba(255,255,255,0.05); border: 1px solid rgba(250,246,239,0.15); }
-
-  /* ---------- BOOKING ---------- */
-  .booking-grid {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 60px;
-    align-items: start;
-  }
-  .booking-info h2 { margin-bottom: 20px; }
-  .booking-info p.lead {
-    opacity: 0.75;
-    max-width: 440px;
-    margin-bottom: 40px;
-  }
-  .contact-line {
-    display: flex;
-    flex-direction: column;
-    gap: 22px;
-  }
-  .contact-line .item {
-    border-bottom: 1px solid var(--line);
-    padding-bottom: 18px;
-  }
-  .contact-line .item .label {
-    font-size: 0.78rem;
-    letter-spacing: 0.1em;
-    text-transform: uppercase;
-    color: var(--brass);
-    font-weight: 600;
-    margin-bottom: 6px;
-  }
-  .contact-line .item a, .contact-line .item span.value {
-    font-size: 1.1rem;
-    font-weight: 500;
-  }
-
-  .form-card {
-    background: var(--off-white);
-    color: var(--navy);
-    border-radius: 20px;
-    padding: 44px;
-  }
-  .form-card h3 {
-    font-size: 1.4rem;
-    margin-bottom: 24px;
-  }
-  .form-row {
-    margin-bottom: 20px;
-  }
-  .form-row label {
-    display: block;
-    font-size: 0.8rem;
-    font-weight: 600;
-    letter-spacing: 0.06em;
-    text-transform: uppercase;
-    margin-bottom: 8px;
-    opacity: 0.6;
-  }
-  .form-row input,
-  .form-row select,
-  .form-row textarea {
-    width: 100%;
-    padding: 14px 16px;
-    border-radius: 10px;
-    border: 1px solid rgba(20,23,31,0.15);
-    background: #fff;
-    font-family: 'Space Grotesk', sans-serif;
-    font-size: 0.98rem;
-    color: var(--navy);
-  }
-  .form-row textarea { resize: vertical; min-height: 100px; }
-  .form-row input:focus,
-  .form-row select:focus,
-  .form-row textarea:focus {
-    outline: 2px solid var(--coral);
-    outline-offset: 1px;
-  }
-  .two-col {
-    display: grid;
-    grid-template-columns: 1fr 1fr;
-    gap: 16px;
-  }
-  .submit-btn {
-    width: 100%;
-    background: var(--coral);
-    color: var(--off-white);
-    padding: 16px;
-    border-radius: 10px;
-    border: none;
-    font-size: 1rem;
-    font-weight: 600;
-    font-family: 'Space Grotesk', sans-serif;
-    cursor: pointer;
-    transition: background 0.2s, transform 0.2s;
-  }
-  .submit-btn:hover {
-    background: #d13a31;
-    transform: translateY(-1px);
-  }
-  .form-note {
-    font-size: 0.82rem;
-    opacity: 0.55;
-    margin-top: 14px;
-    text-align: center;
-  }
-
-  /* ---------- FOOTER ---------- */
-  footer {
-    border-top: 1px solid var(--line);
-    padding: 60px 0 40px;
-  }
-  .footer-grid {
-    display: flex;
-    justify-content: space-between;
-    align-items: center;
-    flex-wrap: wrap;
-    gap: 24px;
-  }
-  .footer-links {
-    display: flex;
-    gap: 28px;
-    font-size: 0.9rem;
-    opacity: 0.7;
-    flex-wrap: wrap;
-  }
-  .footer-links a:hover { color: var(--brass); opacity: 1; }
-  .footer-bottom {
-    margin-top: 40px;
-    font-size: 0.82rem;
-    opacity: 0.45;
-    display: flex;
-    justify-content: space-between;
-    flex-wrap: wrap;
-    gap: 12px;
-  }
-
-  /* ---------- SCROLL REVEAL ---------- */
-  .reveal {
-    opacity: 0;
-    transform: translateY(28px);
-    transition: opacity 0.55s ease, transform 0.55s ease;
-  }
-  .reveal.visible {
-    opacity: 1;
-    transform: none;
-  }
-
-  /* ---------- RESPONSIVE ---------- */
-  @media (max-width: 880px) {
-    .hero .wrap { grid-template-columns: 1fr; gap: 40px; padding-top: 40px; }
-    .hero-visual { height: 380px; }
-    .about-grid { grid-template-columns: 1fr; }
-    .media-grid { grid-template-columns: 1fr; }
-    .media-side { grid-template-rows: 1fr 1fr; }
-    .media-card, .media-feature { aspect-ratio: 16/9; }
-    .services-grid { grid-template-columns: 1fr; }
-    .booking-grid { grid-template-columns: 1fr; gap: 40px; }
-    .two-col { grid-template-columns: 1fr; }
-    .section { padding: 80px 0; }
-  }
-
-  a:focus-visible, button:focus-visible, input:focus-visible, textarea:focus-visible, select:focus-visible {
-    outline: 2px solid var(--brass);
-    outline-offset: 2px;
-  }
-
-  @media (prefers-reduced-motion: reduce) {
-    * { transition: none !important; animation: none !important; }
-  }
-</style>
-</head>
-<body>
-
-<!-- NAV -->
-<nav>
-  <div class="wrap">
-    <a href="#top" class="logo">The Virginia <span>Strings</span> Project</a>
-    <div class="nav-links">
-      <a href="#about">About</a>
-      <a href="#media">Media</a>
-      <a href="#services">Services</a>
-      <a href="#gallery">Gallery</a>
-      <a href="#map">Tour Map</a>
-      <a href="#booking">Contact</a>
-    </div>
-    <a href="#booking" class="nav-cta">Book Us</a>
-    <button class="mobile-toggle" aria-label="Toggle navigation" aria-expanded="false">
-      <span></span><span></span><span></span>
-    </button>
-  </div>
-</nav>
-
-<!-- MOBILE NAV OVERLAY -->
-<div class="mobile-nav" id="mobileNav" aria-hidden="true">
-  <a href="#about">About</a>
-  <a href="#media">Media</a>
-  <a href="#services">Services</a>
-  <a href="#gallery">Gallery</a>
-  <a href="#map">Tour Map</a>
-  <a href="#booking" class="mobile-cta">Book Us</a>
-</div>
-
-<!-- HERO -->
-<header class="hero" id="top">
-  <div class="wrap">
-    <div>
-      <div class="hero-eyebrow">NYC &amp; DC &middot; Available Worldwide</div>
-      <h1>Classical strings,<br><em>made to be heard.</em></h1>
-      <p class="lead">A trio of recent college graduates &mdash; mathematicians, engineers, and financiers &mdash; who are also former D1 athletes, models, and musicians. We perform violin, viola, piano, and more at weddings, events, and stages anywhere in the world.</p>
-      <div class="hero-actions">
-        <a href="#booking" class="btn-primary">Book a Performance &rarr;</a>
-        <a href="#media" class="btn-secondary">Watch &amp; Listen</a>
-      </div>
-    </div>
-    <div class="hero-visual">
-      <div class="stats">
-        <div class="stat-row">
-          <span class="num">100K+</span>
-          <span class="label">Followers across<br>TikTok &amp; Instagram</span>
-        </div>
-        <div class="stat-row">
-          <span class="num">15M+</span>
-          <span class="label">Total views across<br>all platforms</span>
-        </div>
-        <div class="stat-row">
-          <span class="num">3</span>
-          <span class="label">Musicians &mdash; violin,<br>viola, piano &amp; more</span>
-        </div>
-        <div class="stat-row">
-          <span class="num">Worldwide</span>
-          <span class="label">Available anywhere &mdash;<br>NYC &amp; DC based</span>
-        </div>
-      </div>
-      <svg class="big-wave" viewBox="0 0 400 140" preserveAspectRatio="none" aria-hidden="true">
-        <!-- generated waveform bars -->
-      </svg>
-    </div>
-  </div>
-</header>
-
-<!-- ABOUT -->
-<section class="section" id="about">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">Who We Are</div>
-        <h2>More than musicians.</h2>
-      </div>
-      <p>We're recent college graduates &mdash; and we didn't stop at music. D1 athletes, models, and scholars who happen to play at a professional level.</p>
-    </div>
-    <div class="about-grid" style="grid-template-columns: repeat(2, 1fr);">
-      <div class="about-card reveal">
-        <span class="num">The Music</span>
-        <h3>Violin, Viola &amp; Piano</h3>
-        <p>Our core trio &mdash; original arrangements and covers built around close harmonies and melodies that carry any room, from intimate ceremonies to sold-out stages.</p>
-      </div>
-      <div class="about-card reveal" style="transition-delay:0.1s">
-        <span class="num">The Backgrounds</span>
-        <h3>Athletes, Scholars &amp; Models</h3>
-        <p>Recent college graduates in mathematics, engineering, and finance. Formerly competing at the Division I level. Also working as professional models. We bring the same discipline to every performance.</p>
-      </div>
-      <div class="about-card reveal" style="transition-delay:0.15s">
-        <span class="num">The Reach</span>
-        <h3>Available Worldwide</h3>
-        <p>Based in NYC and DC, we travel anywhere in the world. No venue is too far &mdash; if there's a stage, we'll be there.</p>
-      </div>
-      <div class="about-card reveal" style="transition-delay:0.2s">
-        <span class="num">Add-On Options</span>
-        <h3>Drums, Guitar &amp; Bass</h3>
-        <p>Want a fuller sound? We can bring drums, guitar, or bass to scale up for larger events and bigger stages.</p>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- US PERFORMANCE MAP -->
-<section class="section" id="map">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">Where We've Played</div>
-        <h2>Coast to coast &mdash; and beyond.</h2>
-      </div>
-      <p>We travel anywhere in the world. Here's every US state we've performed in so far &mdash; with more coming.</p>
-    </div>
-    <div class="map-container reveal">
-      <svg class="map-svg" id="usMap" viewBox="0 0 756 432" aria-label="Map of US states VSP has performed in"></svg>
-      <div class="map-legend">
-        <div class="legend-item"><div class="legend-dot played"></div> Performed here</div>
-        <div class="legend-item"><div class="legend-dot unplayed"></div> Coming soon</div>
-      </div>
-    </div>
-  </div>
-</section>
-<div class="map-tooltip" id="mapTooltip"></div>
-
-<!-- MEDIA -->
-<section class="section" id="media">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">Watch &amp; Listen</div>
-        <h2>Hear what we've been working on.</h2>
-      </div>
-      <p>New covers and originals every week &mdash; follow along on TikTok, Instagram, and streaming platforms.</p>
-    </div>
-    <div class="media-grid reveal">
-      <div class="media-feature">
-        <iframe src="https://www.youtube.com/embed/5pDX2aNvNh0" title="VSP Featured Video" allowfullscreen loading="lazy"></iframe>
-      </div>
-      <div class="media-side">
-        <div class="media-card">
-          <iframe src="https://www.youtube.com/embed/2n6njAzq2GQ" title="VSP Video 2" allowfullscreen loading="lazy"></iframe>
-        </div>
-        <div class="media-card">
-          <iframe src="https://www.instagram.com/p/DZfho7VR3XJ/embed/" title="VSP on Instagram" loading="lazy" allowtransparency="true" scrolling="no" frameborder="0"></iframe>
-        </div>
-      </div>
-    </div>
-    <div class="media-trio reveal" style="margin-top:24px">
-      <div class="media-card">
-        <iframe src="https://www.youtube.com/embed/pD_dyHciE6o" title="VSP Video 3" allowfullscreen loading="lazy"></iframe>
-      </div>
-      <div class="media-card">
-        <iframe src="https://www.youtube.com/embed/t6ZTcKVmuXA" title="VSP Video 4" allowfullscreen loading="lazy"></iframe>
-      </div>
-      <div class="media-card">
-        <iframe src="https://www.youtube.com/embed/1LzXtiJIq1w" title="VSP Video 5" allowfullscreen loading="lazy"></iframe>
-      </div>
-    </div>
-    <div class="platform-row reveal">
-      <a class="platform-pill" href="https://www.instagram.com/thevspofficial/" target="_blank" rel="noopener">Instagram</a>
-      <a class="platform-pill" href="https://www.tiktok.com" target="_blank" rel="noopener">TikTok</a>
-      <a class="platform-pill" href="https://open.spotify.com/artist/36DmdhBrrwl0jycEgFqzke" target="_blank" rel="noopener">Spotify</a>
-      <a class="platform-pill" href="https://music.apple.com/us/artist/virginia-strings-project/1765994322" target="_blank" rel="noopener">Apple Music</a>
-      <a class="platform-pill" href="https://www.youtube.com/@TheVSPofficial1" target="_blank" rel="noopener">YouTube</a>
-    </div>
-  </div>
-</section>
-
-<!-- SERVICES -->
-<section class="section section-light" id="services">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">What We Offer</div>
-        <h2>Bring VSP to your event &mdash; or your inbox.</h2>
-      </div>
-      <p>From live performances to lessons and custom arrangements, here's how we work with you.</p>
-    </div>
-    <div class="services-grid">
-      <div class="service-card reveal">
-        <span class="tag">Performances</span>
-        <h3>Live String Trio</h3>
-        <p>Weddings, corporate events, parties, and pop-ups in NYC and DC. Customizable setlists for your moment.</p>
-        <div class="price">Starting at $1,500 <span>/ event</span></div>
-      </div>
-      <div class="service-card reveal" style="transition-delay:0.1s">
-        <span class="tag">Lessons</span>
-        <h3>Online String &amp; Piano Lessons</h3>
-        <p>1-on-1 virtual lessons for violin, viola, or piano &mdash; from beginner fundamentals to performance prep.</p>
-        <div class="price">$50 <span>/ session</span></div>
-      </div>
-      <div class="service-card reveal" style="transition-delay:0.15s">
-        <span class="tag">Sheet Music</span>
-        <h3>Custom Arrangements</h3>
-        <p>Request an arrangement of your favorite song for strings &mdash; written, performed, and delivered as sheet music.</p>
-        <div class="price">Starting at $50 <span>/ arrangement</span></div>
-      </div>
-      <div class="service-card reveal" style="transition-delay:0.2s">
-        <span class="tag">Pop-Ups</span>
-        <h3>NYC &amp; DC Pop-Up Sessions</h3>
-        <p>Catch us performing live around the city &mdash; or book us for a surprise pop-up at your venue.</p>
-        <div class="price">Inquire <span>for availability</span></div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- GALLERY -->
-<section class="section" id="gallery">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">In the Moment</div>
-        <h2>Captured live.</h2>
-      </div>
-      <p>A glimpse behind the music &mdash; on stage, in studio, and everywhere in between.</p>
-    </div>
-    <div class="gallery-grid reveal">
-      <!-- Replace src="" with your actual photo paths. alt="" should describe the photo. -->
-      <div class="gallery-item" data-src="">
-        <div class="gallery-placeholder">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M8.5 5V4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v1"/></svg>
-          Add Photo
-        </div>
-      </div>
-      <div class="gallery-item" data-src="">
-        <div class="gallery-placeholder">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M8.5 5V4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v1"/></svg>
-          Add Photo
-        </div>
-      </div>
-      <div class="gallery-item" data-src="">
-        <div class="gallery-placeholder">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M8.5 5V4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v1"/></svg>
-          Add Photo
-        </div>
-      </div>
-      <div class="gallery-item" data-src="">
-        <div class="gallery-placeholder">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M8.5 5V4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v1"/></svg>
-          Add Photo
-        </div>
-      </div>
-      <div class="gallery-item" data-src="">
-        <div class="gallery-placeholder">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M8.5 5V4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v1"/></svg>
-          Add Photo
-        </div>
-      </div>
-      <div class="gallery-item" data-src="">
-        <div class="gallery-placeholder">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M8.5 5V4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v1"/></svg>
-          Add Photo
-        </div>
-      </div>
-      <div class="gallery-item" data-src="">
-        <div class="gallery-placeholder">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M8.5 5V4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v1"/></svg>
-          Add Photo
-        </div>
-      </div>
-      <div class="gallery-item" data-src="">
-        <div class="gallery-placeholder">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M8.5 5V4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v1"/></svg>
-          Add Photo
-        </div>
-      </div>
-      <div class="gallery-item" data-src="">
-        <div class="gallery-placeholder">
-          <svg width="32" height="32" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.5"><rect x="3" y="5" width="18" height="14" rx="2"/><circle cx="12" cy="12" r="3"/><path d="M8.5 5V4a1 1 0 0 1 1-1h5a1 1 0 0 1 1 1v1"/></svg>
-          Add Photo
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- LIGHTBOX -->
-<div class="lightbox" id="lightbox" role="dialog" aria-modal="true" aria-label="Photo viewer">
-  <button class="lightbox-close" id="lightboxClose" aria-label="Close">&times;</button>
-  <img id="lightboxImg" src="" alt="">
-</div>
-
-<!-- TESTIMONIALS -->
-<section class="section section-light" id="testimonials">
-  <div class="wrap">
-    <div class="section-head">
-      <div>
-        <div class="eyebrow">What People Say</div>
-        <h2>Words from our clients.</h2>
-      </div>
-      <p>From weddings to corporate events &mdash; here's what people remember most.</p>
-    </div>
-    <div class="testimonials-grid">
-      <div class="testimonial-card reveal">
-        <div class="testimonial-stars">★★★★★</div>
-        <p class="testimonial-quote">VSP made our special moment absolutely unforgettable. They went above and beyond to ensure my fianc&eacute; and I had an experience we will cherish for a lifetime. Their attention to detail, exceptional service, and genuine care exceeded all our expectations. I couldn&rsquo;t recommend them more highly to anyone looking to create lasting memories. Thank you, VSP, for making our evening so extraordinary!</p>
-        <div class="testimonial-author">
-          <strong>Matias Alvarez</strong>
-          <span>Wedding Proposal</span>
-        </div>
-      </div>
-      <div class="testimonial-card reveal" style="transition-delay:0.1s">
-        <div class="testimonial-stars">★★★★★</div>
-        <p class="testimonial-quote">Review coming soon.</p>
-        <div class="testimonial-author">
-          <strong>Jinene</strong>
-          <span>Corporate Event</span>
-        </div>
-      </div>
-      <div class="testimonial-card reveal" style="transition-delay:0.2s">
-        <div class="testimonial-stars">★★★★★</div>
-        <p class="testimonial-quote">Review coming soon.</p>
-        <div class="testimonial-author">
-          <strong>Tonya</strong>
-          <span>Wedding &middot; Oklahoma City, OK</span>
-        </div>
-      </div>
-      <div class="testimonial-card reveal" style="transition-delay:0.15s">
-        <div class="testimonial-stars">★★★★★</div>
-        <p class="testimonial-quote">If TikTok has ever done me a favor, it was introducing me to JJ, Ethan, and Josh of The Virginia Strings Project. After seeing them online in late 2024, I took a chance and asked if they would perform at my August 2025 wedding. Not only did they say yes, but they absolutely delivered! From the moment they arrived, they demonstrated exceptional professionalism, showing up early to the venue to complete their sound checks and ensure everything was perfect. When it was time to perform, they beautifully played the music list I had selected and most of those songs were pieces they had learned specifically for my wedding. That extra effort made our special day even more memorable. These guys have incredible talent, but what really stood out was their professionalism. My wedding coordinator even mentioned how impressed she was with how they looked, performed, and carried themselves throughout the event, especially considering they are in their early 20s. They added so much to our special day, and our guests loved them. If I ever have the opportunity to bring them back to Oklahoma City, I won&rsquo;t hesitate for a second! I highly recommend The Virginia Strings Project to anyone looking for talented, professional musicians who truly elevate an event.</p>
-        <div class="testimonial-author">
-          <strong>Tonya</strong>
-          <span>Wedding &middot; Oklahoma City, OK &middot; 2025</span>
-        </div>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- BOOKING -->
-<section class="section" id="booking">
-  <div class="wrap">
-    <div class="booking-grid">
-      <div class="booking-info">
-        <div class="eyebrow">Get In Touch</div>
-        <h2>Let's plan your event.</h2>
-        <p class="lead">Tell us about your event and we'll get back to you with availability and pricing &mdash; usually within 48 hours.</p>
-        <div class="contact-line">
-          <div class="item">
-            <div class="label">Email</div>
-            <a href="mailto:thevirginiastringsproject@gmail.com">thevirginiastringsproject@gmail.com</a>
-          </div>
-          <div class="item">
-            <div class="label">Instagram</div>
-            <a href="https://www.instagram.com/thevspofficial/" target="_blank" rel="noopener">@thevspofficial</a>
-          </div>
-          <div class="item">
-            <div class="label">Based In</div>
-            <span class="value">New York City &amp; Washington, D.C. &mdash; Available Worldwide</span>
-          </div>
-        </div>
-      </div>
-
-      <div class="form-card reveal">
-        <h3>Booking Inquiry</h3>
-        <form id="bookingForm">
-          <div class="two-col">
-            <div class="form-row">
-              <label for="name">Your Name</label>
-              <input type="text" id="name" name="name" required>
-            </div>
-            <div class="form-row">
-              <label for="email">Email</label>
-              <input type="email" id="email" name="email" required>
-            </div>
-          </div>
-          <div class="two-col">
-            <div class="form-row">
-              <label for="eventType">Event Type</label>
-              <select id="eventType" name="eventType">
-                <option>Wedding</option>
-                <option>Corporate Event</option>
-                <option>Private Party</option>
-                <option>Pop-Up / Public Event</option>
-                <option>Lessons</option>
-                <option>Other</option>
-              </select>
-            </div>
-            <div class="form-row">
-              <label for="eventDate">Event Date</label>
-              <input type="date" id="eventDate" name="eventDate">
-            </div>
-          </div>
-          <div class="form-row">
-            <label for="location">Location</label>
-            <input type="text" id="location" name="location" placeholder="City, venue, or address">
-          </div>
-          <div class="form-row">
-            <label for="details">Tell us about your event</label>
-            <textarea id="details" name="details" placeholder="Guest count, music preferences, budget range, etc."></textarea>
-          </div>
-          <button type="submit" class="submit-btn">Send Inquiry</button>
-          <p class="form-note">This opens your email app with the details pre-filled, addressed to thevirginiastringsproject@gmail.com.</p>
-        </form>
-      </div>
-    </div>
-  </div>
-</section>
-
-<!-- FOOTER -->
-<footer>
-  <div class="wrap">
-    <div class="footer-grid">
-      <a href="#top" class="logo">The Virginia <span>Strings</span> Project</a>
-      <div class="footer-links">
-        <a href="#about">About</a>
-        <a href="#media">Media</a>
-        <a href="#services">Services</a>
-        <a href="#gallery">Gallery</a>
-        <a href="#map">Tour Map</a>
-        <a href="#booking">Contact</a>
-      </div>
-    </div>
-    <div class="footer-bottom">
-      <span>&copy; 2026 The Virginia Strings Project</span>
-      <span>NYC &amp; DC &middot; thevirginiastringsproject@gmail.com</span>
-    </div>
-  </div>
-</footer>
-
-<script>
-  /* ---- WAVEFORM BARS (hero) ---- */
-  (function() {
-    const svg = document.querySelector('.big-wave');
-    if (!svg) return;
-    const barCount = 60;
-    const width = 400;
-    const height = 140;
-    const gap = width / barCount;
-    let bars = '';
-    for (let i = 0; i < barCount; i++) {
-      const center = barCount / 2;
-      const dist = Math.abs(i - center) / center;
-      const baseHeight = (1 - dist * 0.75) * height;
-      const jitter = (Math.sin(i * 0.7) * 0.25 + Math.sin(i * 1.9) * 0.15) * height;
-      let h = Math.max(8, Math.min(height, baseHeight * 0.5 + jitter + height * 0.25));
-      const y = (height - h) / 2;
-      const color = i % 7 === 0 ? '#E8453C' : '#C9A464';
-      const opacity = i % 7 === 0 ? 1 : 0.55 + (Math.sin(i) * 0.2);
-      const delay = ((i / barCount) * 1.4).toFixed(2);
-      bars += `<rect x="${(i * gap).toFixed(2)}" y="${y.toFixed(2)}" width="${(gap * 0.55).toFixed(2)}" height="${h.toFixed(2)}" rx="2" fill="${color}" opacity="${opacity.toFixed(2)}" style="transform-origin:${((i * gap) + gap * 0.275).toFixed(2)}px ${(height / 2).toFixed(2)}px;animation:wavePulse 1.4s ease-in-out infinite;animation-delay:-${delay}s"/>`;
-    }
-    svg.innerHTML = bars;
-  })();
-
-  /* ---- MOBILE NAV TOGGLE ---- */
-  (function() {
-    const toggle = document.querySelector('.mobile-toggle');
-    const mobileNav = document.getElementById('mobileNav');
-    if (!toggle || !mobileNav) return;
-
-    function closeNav() {
-      toggle.classList.remove('open');
-      toggle.setAttribute('aria-expanded', 'false');
-      mobileNav.classList.remove('open');
-      mobileNav.setAttribute('aria-hidden', 'true');
-      document.body.style.overflow = '';
-    }
-
-    toggle.addEventListener('click', function() {
-      const isOpen = mobileNav.classList.toggle('open');
-      toggle.classList.toggle('open', isOpen);
-      toggle.setAttribute('aria-expanded', String(isOpen));
-      mobileNav.setAttribute('aria-hidden', String(!isOpen));
-      document.body.style.overflow = isOpen ? 'hidden' : '';
-    });
-
-    mobileNav.querySelectorAll('a').forEach(function(link) {
-      link.addEventListener('click', closeNav);
-    });
-  })();
-
-  /* ---- SCROLL REVEAL ---- */
-  (function() {
-    const observer = new IntersectionObserver(function(entries) {
-      entries.forEach(function(entry) {
-        if (entry.isIntersecting) {
-          entry.target.classList.add('visible');
-          observer.unobserve(entry.target);
-        }
-      });
-    }, { threshold: 0.12 });
-
-    document.querySelectorAll('.reveal').forEach(function(el) {
-      observer.observe(el);
-    });
-  })();
-
-  /* ---- GALLERY LIGHTBOX ---- */
-  (function() {
-    const lightbox = document.getElementById('lightbox');
-    const lightboxImg = document.getElementById('lightboxImg');
-    const lightboxClose = document.getElementById('lightboxClose');
-    if (!lightbox) return;
-
-    document.querySelectorAll('.gallery-item').forEach(function(item) {
-      item.addEventListener('click', function() {
-        const src = item.getAttribute('data-src');
-        if (!src) return;
-        lightboxImg.src = src;
-        lightboxImg.alt = item.querySelector('img') ? item.querySelector('img').alt : '';
-        lightbox.classList.add('open');
-        document.body.style.overflow = 'hidden';
-      });
-    });
-
-    function closeLightbox() {
-      lightbox.classList.remove('open');
-      lightboxImg.src = '';
-      document.body.style.overflow = '';
-    }
-
-    lightboxClose.addEventListener('click', closeLightbox);
-    lightbox.addEventListener('click', function(e) {
-      if (e.target === lightbox) closeLightbox();
-    });
-    document.addEventListener('keydown', function(e) {
-      if (e.key === 'Escape') closeLightbox();
-    });
-  })();
-
-  /* ---- US PERFORMANCE MAP ---- */
-  (function() {
-    const svg = document.getElementById('usMap');
-    const tooltip = document.getElementById('mapTooltip');
-    if (!svg || !tooltip) return;
-
-    // States played — replace with real list when ready
-    const playedStates = new Set(['CA','AZ','OK','TX','VA','MD','MO','NY','NJ','PA','IL']);
-
-    // Tile grid positions: [id, fullName, col, row]
-    const states = [
-      ['ME','Maine',11,0],
-      ['VT','Vermont',10,1],['NH','New Hampshire',11,1],
-      ['WA','Washington',0,2],['ID','Idaho',1,2],['MT','Montana',2,2],['ND','North Dakota',3,2],
-      ['MN','Minnesota',4,2],['WI','Wisconsin',5,2],['MI','Michigan',6,2],
-      ['NY','New York',9,2],['MA','Massachusetts',10,2],['RI','Rhode Island',11,2],
-      ['OR','Oregon',0,3],['NV','Nevada',1,3],['WY','Wyoming',2,3],['SD','South Dakota',3,3],
-      ['IA','Iowa',4,3],['IL','Illinois',5,3],['IN','Indiana',6,3],['OH','Ohio',7,3],
-      ['PA','Pennsylvania',8,3],['NJ','New Jersey',9,3],['CT','Connecticut',10,3],
-      ['CA','California',0,4],['UT','Utah',1,4],['CO','Colorado',2,4],['NE','Nebraska',3,4],
-      ['MO','Missouri',4,4],['KY','Kentucky',5,4],['WV','West Virginia',6,4],['VA','Virginia',7,4],
-      ['MD','Maryland',8,4],['DE','Delaware',9,4],
-      ['AZ','Arizona',1,5],['NM','New Mexico',2,5],['KS','Kansas',3,5],['AR','Arkansas',4,5],
-      ['TN','Tennessee',5,5],['NC','North Carolina',6,5],['SC','South Carolina',7,5],['GA','Georgia',8,5],
-      ['TX','Texas',2,6],['OK','Oklahoma',3,6],['LA','Louisiana',4,6],['MS','Mississippi',5,6],
-      ['AL','Alabama',6,6],['FL','Florida',8,6],
-      ['AK','Alaska',0,7],['HI','Hawaii',1,7]
-    ];
-
-    const tileW = 58, tileH = 46, gap = 4;
-    const step = (n, size) => n * (size + gap);
-
-
-    states.forEach(function([id, name, col, row]) {
-      const x = step(col, tileW);
-      const y = step(row, tileH);
-      const played = playedStates.has(id);
-
-      const rect = document.createElementNS('http://www.w3.org/2000/svg', 'rect');
-      rect.setAttribute('x', x);
-      rect.setAttribute('y', y);
-      rect.setAttribute('width', tileW);
-      rect.setAttribute('height', tileH);
-      rect.setAttribute('rx', 5);
-      rect.setAttribute('ry', 5);
-      rect.classList.add('map-tile', played ? 'played' : 'unplayed');
-
-      const text = document.createElementNS('http://www.w3.org/2000/svg', 'text');
-      text.setAttribute('x', x + tileW / 2);
-      text.setAttribute('y', y + tileH / 2);
-      text.classList.add('map-label');
-      text.setAttribute('fill', played ? '#14171F' : 'rgba(250,246,239,0.35)');
-      text.textContent = id;
-
-      [rect, text].forEach(function(el) {
-        el.addEventListener('mouseenter', function(e) {
-          tooltip.textContent = (played ? '✦ ' : '') + name;
-          tooltip.classList.add('show');
-        });
-        el.addEventListener('mousemove', function(e) {
-          tooltip.style.left = (e.clientX + 14) + 'px';
-          tooltip.style.top = (e.clientY - 32) + 'px';
-        });
-        el.addEventListener('mouseleave', function() {
-          tooltip.classList.remove('show');
-        });
-      });
-
-      svg.appendChild(rect);
-      svg.appendChild(text);
-    });
-  })();
-
-  /* ---- BOOKING FORM → MAILTO ---- */
-  document.getElementById('bookingForm').addEventListener('submit', function(e) {
-    e.preventDefault();
-    const name = document.getElementById('name').value;
-    const email = document.getElementById('email').value;
-    const eventType = document.getElementById('eventType').value;
-    const eventDate = document.getElementById('eventDate').value;
-    const location = document.getElementById('location').value;
-    const details = document.getElementById('details').value;
-
-    const subject = encodeURIComponent(`Booking Inquiry: ${eventType} - ${name}`);
-    const body = encodeURIComponent(
-`Name: ${name}
-Email: ${email}
-Event Type: ${eventType}
-Event Date: ${eventDate || 'Not specified'}
-Location: ${location || 'Not specified'}
-
-Details:
-${details}`
-    );
-
-    window.location.href = `mailto:thevirginiastringsproject@gmail.com?subject=${subject}&body=${body}`;
-  });
-</script>
-
-</body>
-</html>
+The Virginia Strings Project
+
+About
+Media
+Services
+Gallery
+Tour Map
+Upcoming Shows
+Book Us
+NYC & DC · Available Worldwide
+Classical strings,
+made to be heard.
+A trio of recent college graduates — mathematicians, engineers, and financiers — who are also former D1 athletes, models, and musicians. We perform violin, viola, piano, and more at weddings, events, and stages anywhere in the world.
+
+Book a Performance →
+Watch & Listen
+100K+
+Followers across
+TikTok & Instagram
+15M+
+Total views across
+all platforms
+3
+Musicians — violin,
+viola, piano & more
+Worldwide
+Available anywhere —
+NYC & DC based
+Who We Are
+More than musicians.
+We're recent college graduates — and we didn't stop at music. D1 athletes, models, and scholars who happen to play at a professional level.
+
+The Music
+Violin, Viola & Piano
+Our core trio — original arrangements and covers built around close harmonies and melodies that carry any room, from intimate ceremonies to sold-out stages.
+
+The Backgrounds
+Athletes, Scholars & Models
+Recent college graduates in mathematics, engineering, and finance. Formerly competing at the Division I level. Also working as professional models. We bring the same discipline to every performance.
+
+The Reach
+Available Worldwide
+Based in NYC and DC, we travel anywhere in the world. No venue is too far — if there's a stage, we'll be there.
+
+Add-On Options
+Drums, Guitar & Bass
+Want a fuller sound? We can bring drums, guitar, or bass to scale up for larger events and bigger stages.
+
+Where We've Played
+Coast to coast — and beyond.
+We travel anywhere in the world. Here's every US state we've performed in so far — with more coming.
+
+ME
+VT
+NH
+WA
+ID
+MT
+ND
+MN
+WI
+MI
+NY
+MA
+RI
+OR
+NV
+WY
+SD
+IA
+IL
+IN
+OH
+PA
+NJ
+CT
+CA
+UT
+CO
+NE
+MO
+KY
+WV
+VA
+MD
+DE
+AZ
+NM
+KS
+AR
+TN
+NC
+SC
+GA
+TX
+OK
+LA
+MS
+AL
+FL
+AK
+HI
+Performed here
+Coming soon
+Watch & Listen
+Hear what we've been working on.
+New covers and originals every week — follow along on TikTok, Instagram, and streaming platforms.
+
+
+
+
+
+
+
+Instagram
+TikTok
+Spotify
+Apple Music
+YouTube
+What We Offer
+Bring VSP to your event — or your inbox.
+From live performances to lessons and custom arrangements, here's how we work with you.
+
+Performances
+Live String Trio
+Weddings, corporate events, parties, and pop-ups in NYC and DC. Customizable setlists for your moment.
+
+Starting at $1,500 / event
+Lessons
+Online String & Piano Lessons
+1-on-1 virtual lessons for violin, viola, or piano — from beginner fundamentals to performance prep.
+
+$50 / session
+Sheet Music
+Custom Arrangements
+Request an arrangement of your favorite song for strings — written, performed, and delivered as sheet music.
+
+Starting at $50 / arrangement
+Pop-Ups
+NYC & DC Pop-Up Sessions
+Catch us performing live around the city — or book us for a surprise pop-up at your venue.
+
+Inquire for availability
+In the Moment
+Captured live.
+A glimpse behind the music — on stage, in studio, and everywhere in between.
+
+VSP performing live
+VSP musician with violin
+VSP on stage
+VSP street performance
+VSP private party performance
+VSP having fun
+VSP performance
+VSP performance
+What People Say
+Words from our clients.
+From weddings to corporate events — here's what people remember most.
+
+★★★★★
+VSP made our special moment absolutely unforgettable. They went above and beyond to ensure my fiancé and I had an experience we will cherish for a lifetime. Their attention to detail, exceptional service, and genuine care exceeded all our expectations. I couldn’t recommend them more highly to anyone looking to create lasting memories. Thank you, VSP, for making our evening so extraordinary!
+Read more
+
+Matias Alvarez
+Wedding Proposal
+★★★★★
+Review coming soon.
+
+Jinene
+Corporate Event
+★★★★★
+Review coming soon.
+
+Rashidah
+Private Party
+★★★★★
+If TikTok has ever done me a favor, it was introducing me to JJ, Ethan, and Josh of The Virginia Strings Project. After seeing them online in late 2024, I took a chance and asked if they would perform at my August 2025 wedding. Not only did they say yes, but they absolutely delivered! From the moment they arrived, they demonstrated exceptional professionalism, showing up early to the venue to complete their sound checks and ensure everything was perfect. When it was time to perform, they beautifully played the music list I had selected and most of those songs were pieces they had learned specifically for my wedding. That extra effort made our special day even more memorable. These guys have incredible talent, but what really stood out was their professionalism. My wedding coordinator even mentioned how impressed she was with how they looked, performed, and carried themselves throughout the event, especially considering they are in their early 20s. They added so much to our special day, and our guests loved them. If I ever have the opportunity to bring them back to Oklahoma City, I won’t hesitate for a second! I highly recommend The Virginia Strings Project to anyone looking for talented, professional musicians who truly elevate an event.
+Read more
+
+Tonya
+Wedding · Oklahoma City, OK · 2025
+Live Performances
+We're planning our next show.
+We're deciding where to perform next — and we want to hear from you. Drop your email and tell us where you'd like to see VSP live.
+
+I want to attend a show
+Your Email
+you@example.com
+Where should we play?
+New York City
+Washington, D.C.
+Other
+Count Me In
+We'll email you when a show near you is confirmed.
+
+Get In Touch
+Let's plan your event.
+Tell us about your event and we'll get back to you with availability and pricing — usually within 48 hours.
+
+Email
+thevirginiastringsproject@gmail.com
+Instagram
+@thevspofficial
+Based In
+New York City & Washington, D.C. — Available Worldwide
+Booking Inquiry
+Your Name
+Email
+Event Type
+
+Wedding
+Event Date
+
+mm/dd/yyyy
+Location
+City, venue, or address
+Tell us about your event
+Guest count, music preferences, budget range, etc.
+Send Inquiry
+This opens your email app with the details pre-filled, addressed to thevirginiastringsproject@gmail.com.
+
+The Virginia Strings Project
+About
+Media
+Services
+Gallery
+Tour Map
+Contact
+© 2026 The Virginia Strings Project
+NYC & DC · thevirginiastringsproject@gmail.com
